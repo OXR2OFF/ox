@@ -1,13 +1,23 @@
 <!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>OceanXplorer 2/O Inventory</title>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="2/O Inventory"><meta name="theme-color" content="#00263E">
+<title>OceanXplorer 2/O Inventory</title></head>
+<body style="margin:0;background:#F3F4F6;font:15px Arial,sans-serif;color:#00263E"><div id="ldr" style="padding:40px 24px">Opening the OceanXplorer 2/O Inventory…</div>
 <script>
-// The ONLY line to change if the app ever moves. Paste the new Web app URL (it ends in /exec).
+// The ONLY line to change if the app ever moves: the Web app URL from Deploy > Manage deployments (it ends in /exec).
 var APP = "https://script.google.com/macros/s/AKfycbxxpQZE4pcIi6HLykoNks89OF-4HKxn3b3zAuufcHpGRbvJCYiuumFPyIox16vkgHkDew/exec";
 
-var p = new URLSearchParams(location.search), i = p.get("i") || p.get("item");
-var to = APP + (i ? "?item=" + encodeURIComponent(i) : "");
-location.replace(to);
-</script></head>
-<body style="font:16px Arial,sans-serif;color:#00263E;padding:24px"><p>Opening the OceanXplorer 2/O Inventory…</p><p><a id="go" href="#">Tap here if it does not open.</a></p>
-<script>document.getElementById("go").href = to;</script></body></html>
+(function () {
+  function show(html) {
+    html = html.replace(/<head>/i, "<head><script>window.OX_API = " + JSON.stringify(APP) + ";<\/script>");
+    var go = function () { document.open(); document.write(html); document.close(); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+  }
+  var src = null; try { src = localStorage.getItem("ox_src"); } catch (e) {}
+  if (src) { show(src); return; }
+  fetch(APP, {method: "POST", body: JSON.stringify({name: "appSource", p: {}}), headers: {"Content-Type": "text/plain;charset=utf-8"}, credentials: "omit"})
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.e); try { localStorage.setItem("ox_src", j.r.html); } catch (e) {} show(j.r.html); })
+    .catch(function (e) { document.getElementById("ldr").innerHTML = "Could not open the app (" + e.message + "). Check the connection and reload. <br><br><a href=\"" + APP + location.search + "\">Open the Google version instead</a>"; });
+})();
+</script></body></html>
